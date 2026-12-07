@@ -76,8 +76,10 @@ func (r *weightedReranker) GetParams() []*commonpb.KeyValuePair {
 	}
 }
 
+// NewWeightedReranker snapshots weights so subsequent changes to the caller's
+// slice do not change the reranker configuration.
 func NewWeightedReranker(weights []float64) *weightedReranker {
 	return &weightedReranker{
-		Weights: weights,
+		Weights: append([]float64(nil), weights...),
 	}
 }

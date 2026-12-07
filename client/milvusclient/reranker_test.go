@@ -65,3 +65,17 @@ func TestReranker(t *testing.T) {
 		assert.True(t, checkParam(params, rerankParams, `{"weights":[1,2,1]}`))
 	})
 }
+
+func TestWeightedRerankerCopiesWeights(t *testing.T) {
+	weights := []float64{0.8, 0.2}
+	reranker := NewWeightedReranker(weights)
+	weights[0] = 0.1
+	params := reranker.GetParams()
+	assert.Equal(t, rerankParams, params[1].Key)
+	assert.JSONEq(t, `{"weights":[0.8,0.2]}`, params[1].Value)
+
+	for _, weights := range [][]float64{nil, {}} {
+		params := NewWeightedReranker(weights).GetParams()
+		assert.JSONEq(t, `{}`, params[1].Value)
+	}
+}
